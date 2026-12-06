@@ -183,6 +183,46 @@ ____
 - Supprimer les variables réutilisées : `try: del journal / except NameError: pass` à la fin du setup
 - `git config color.ui false` dans le setup + fonction `strip_ansi()` dans la validation pour éviter les faux négatifs sur les codes ANSI
 
+**Pattern d'exercice DataCamp (2 cellules, TD08 / TD10) :**
+
+Utilisé dans les TD DataCamp-style (TD08, TD10). Pas de cellule setup ni validation. Deux cellules seulement :
+
+**Cellule 1 — Markdown :**
+```markdown
+---
+
+---
+
+### **Exercice — Titre**
+
+[Description du concept, 2-4 phrases. Inclure un bloc ```python``` avec exemple si utile.]
+
+`variable_disponible` est disponible.
+
+---
+
+### **Instructions**
+
+1. Instruction 1.
+2. Instruction 2.
+3. Instruction 3.
+```
+
+**Cellule 2 — Code :**
+```python
+# Commentaire décrivant l'étape
+____
+
+# Commentaire suivant
+print(____)
+```
+
+Règles :
+- Pas de `# @title` dans les cellules exercice de ce pattern.
+- Les séparateurs `---` sont sur leur propre ligne, avec une ligne vide avant et après.
+- Les variables disponibles viennent des cellules de chargement précédentes (pas de setup par exercice).
+- Placeholders `____` (4 underscores) uniquement.
+
 **Pattern QCM (exercice à choix multiples) :**
 
 Setup minimal :
@@ -253,11 +293,12 @@ Ne jamais ajouter dans ce dépôt :
 
 ## Programme (année commune L3/M1 2026-2027)
 
-**8 TD de contenu + 1 séance de finalisation = 9 séances × 2h = 18h.**
-**Évaluation à 100 % en contrôle continu : 330 points sur les 8 TD, pas d'examen final.**
+**8 TD de contenu + 1 séance de rattrapage/quiz bilan = 9 séances × 2h = 18h.**
+**Évaluation à 100 % en contrôle continu : 370 points sur les 9 TD, pas d'examen final.**
 Le TD07 intègre : (1) l'étude de cas "statistiques pirates" (nombres aléatoires, marche aléatoire, simulation, Matplotlib) puis (2) le mini-projet 1 en binôme démarré en séance et **terminé à la maison**. **Pas de quiz de fin de séance pour le TD07** (séance trop chargée).
 
 **Barème TD07 :** 10 pts présence + 20 pts étude de cas (en séance) + 30 pts mini-projet 1 (rendu à la maison) = **60 pts**.
+**Barème TD09 :** 10 pts présence + 30 pts quiz bilan = **40 pts**. Pas de notebook, pas de GitHub Actions.
 
 | Séance | Contenu | Dossier |
 |--------|---------|---------|
