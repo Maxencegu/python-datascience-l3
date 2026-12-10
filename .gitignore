@@ -238,5 +238,17 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Données nominatives (feuilles de présence, réponses aux formulaires) — ne jamais publier
-réponses/
+# Donnees nominatives (presence, quiz, notes, tableau de bord) : ne jamais publier.
+# Motifs volontairement sans accent : un accident d'encodage de ce fichier
+# (deja survenu sur le depot M1) ne doit pas pouvoir desactiver la protection.
+# Le dossier vise s'ecrit avec un accent aigu ; "r*ponses/" le couvre quel que
+# soit l'encodage de son nom. "r?ponses/" ne conviendrait pas : wildmatch
+# compare octet par octet et une lettre accentuee en occupe deux.
+r*ponses/
+donnees.json
+dashboard.html
+etudiants.csv
+corrections_manuelles.csv
+.cache_github.json
+exports_perimes/
+*.xlsx
