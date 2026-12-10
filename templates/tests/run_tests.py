@@ -93,6 +93,7 @@ for cell_idx, exp in expected.items():
             parts.append(out.get("text", ""))
         elif out.output_type in ("execute_result", "display_data"):
             texte = out.get("data", {}).get("text/plain", "")
+            # Même filtre que generate_expected.py : affichages HTML/image ignorés
             if not texte.startswith(("<IPython.core.display.", "<IPython.lib.display.")):
                 parts.append(texte)
     actual = "".join(parts).strip()
