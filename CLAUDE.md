@@ -13,12 +13,14 @@ La référence complète des décisions pédagogiques et techniques est dans **P
 ```
 assignments/tdXX_nom_du_td/     ← notebooks d'énoncé, organisés par TD
     images/                     ← infographies PNG co-localisées avec le TD
+    assets/                     ← QR codes des Google Forms (présence, quiz)
+cours/cmXX_nom/cmXX_cours.ipynb ← notebooks de cours magistral (CM01 à CM04)
 datasets/                       ← jeux de données légers partagés entre TD
 docs/                           ← guides techniques (Colab, Git, GitHub, erreurs)
 faq/                            ← questions fréquentes étudiants
 projects/                       ← consignes mini-projets (MP1, MP2) et projets groupe
 resources/                      ← fiches mémo et ressources complémentaires
-templates/                      ← modèles de fichiers (solutions.py, tests.yml, etc.)
+templates/tests/                ← workflow, runner et attendus des tests (voir plus bas)
 assets/                         ← visuels du dépôt (banner, images README)
 ```
 
@@ -183,9 +185,9 @@ ____
 - Supprimer les variables réutilisées : `try: del journal / except NameError: pass` à la fin du setup
 - `git config color.ui false` dans le setup + fonction `strip_ansi()` dans la validation pour éviter les faux négatifs sur les codes ANSI
 
-**Pattern d'exercice DataCamp (2 cellules, TD08 / TD10) :**
+**Pattern d'exercice DataCamp (2 cellules, TD08) :**
 
-Utilisé dans les TD DataCamp-style (TD08, TD10). Pas de cellule setup ni validation. Deux cellules seulement :
+Utilisé dans les TD DataCamp-style (TD08). Pas de cellule setup ni validation. Deux cellules seulement :
 
 **Cellule 1 — Markdown :**
 ```markdown
@@ -357,102 +359,18 @@ templates/tests/
   td06_expected.json    ← outputs attendus TD06 ✅
   td07_expected.json    ← outputs attendus TD07 : partie 1 + mini-projet 1 ✅
   td08_expected.json    ← outputs attendus TD08 ✅
-templates/dashboard_etudiants.py  ← script enseignant : tableau de bord HTML de la promo
 ```
 
 ## Tableau de bord enseignant
 
-`templates/dashboard_etudiants.py` agrège tout le suivi de la promo et écrit un
-tableau de bord HTML autonome.
+Le script n'est plus dans ce dépôt : il vit dans le dépôt **privé**
+`python-datascience-upjv`, sous `l3/dashboard_etudiants.py`, avec les exports
+Google Forms et les notes de la promo. Rien de tout cela ne doit revenir ici, ce
+dépôt étant public.
 
-```
-python templates/dashboard_etudiants.py            # relit donnees.json, aucun appel GitHub
-python templates/dashboard_etudiants.py --td td03  # restreint l'affichage à un TD
-python templates/dashboard_etudiants.py --reload   # table rase : recharge tout depuis GitHub
-python templates/dashboard_etudiants.py --reload --num_etudiant USERNAME  # recharge un seul étudiant
-python templates/dashboard_etudiants.py --offline  # aucune requête réseau
-```
-
-`--reload` sans `--num_etudiant` supprime `donnees.json`, `etudiants.csv`
-(sauvegardé en `etudiants.csv.avant_reload`) et le cache GitHub, puis archive
-les exports périmés. **Ne jamais le combiner avec `--td`** : le `donnees.json`
-reconstruit ne contiendrait plus que ce TD.
-
-Prérequis : `gh auth login`. `openpyxl` seulement si les exports sont en `.xlsx`.
-
-**Entrées — toutes dans `réponses/` (dossier gitignoré, données nominatives) :**
-
-| Fichier | Rôle |
-|---------|------|
-| `TDxx - Feuille de Présence.csv` (ou `.zip`, `.xlsx`) | export Google Forms, présence |
-| `TDxx - Quiz.csv` (ou `.zip`, `.xlsx`) | export Google Forms, score du quiz + URL du dépôt |
-| `etudiants.csv` | annuaire `email,nom,numero,username`, complété automatiquement depuis l'URL du quiz, éditable à la main |
-
-Le TD est déduit du nom de fichier (`TD03`, `td3`…), les colonnes sont reconnues
-par mots-clés dans l'en-tête — aucun format strict à respecter.
-
-**Ce qui est vérifié pour chaque étudiant et chaque TD :**
-- présence et score du quiz (exports Google Forms)
-- `tdXX_enonce.ipynb` présent sur `main`
-- sorties des cellules comparées à `templates/tests/tdXX_expected.json` ; pour le
-  TD01 et le TD02 (pas de JSON d'attendus), lecture des cellules `✅ Vérification`
-  et détection des `❌` et des placeholders `____` restants
-- cycle Git : branche `dev_tdXX`, Pull Request, approbation **par un tiers**
-  (l'auto-approbation est signalée), merge, suppression de la branche,
-  conclusion des GitHub Actions, dates de création et de merge
-
-**Notes** — barème du README : 10 pts présence + 20 pts notebook + 10 pts quiz
-(TD07 : 10 + 20 + 30 pts de mini-projet, pas de quiz). Les 20 pts du notebook sont
-proportionnels aux cellules correctes.
-
-**Sortie** : `réponses/dashboard.html`, autonome, avec recherche, filtre par TD,
-filtres « problèmes uniquement » et « sans dépôt », tri par colonne et détail
-par TD au clic. **Contient des données nominatives : ne jamais le committer.**
-
-La vérification du cycle Pull Request du TD02 ne peut pas être verte dans le
-notebook déposé (elle s'exécute après l'upload) : elle est exclue de l'audit des
-cellules et contrôlée via l'API GitHub.
-
-### Principe de test
-
-- Les tests vérifient les **outputs des cellules** (pas les variables) → pas de collision entre cellules
-- Le fichier `tdXX_expected.json` mappe `"index_cellule" → "output_attendu"` (string stripé)
-- Le runner est téléchargé depuis le dépôt du cours au runtime → valeurs cachées des étudiants
-- Le workflow se déclenche sur tout push vers une branche `dev_*` (aussi `Dev_*`, `DEV_*`) et sur toute PR vers `main`
-- Le nom du TD est déduit automatiquement du nom de branche : `dev_td03` → `td03` (insensible à la casse ; une branche `dev_*` mal nommée, ex. `dev_td3`, fait échouer le job)
-- Tests ignorés (job vert) : branche qui ne commence pas par `dev_` (ex. PR depuis une branche `patch-1` créée via l'interface GitHub), TD sans `tdXX_expected.json` (TD01, TD02, TD non publié), ou push sans aucun notebook du TD, à quelque profondeur que ce soit (branche tout juste créée). Un notebook du TD mal nommé ou mal placé (`Copie de td03_enonce.ipynb`, `TD3.ipynb`, `TD03/td03_enonce.ipynb`) fait échouer le job avec le nom attendu, sur push comme sur PR
-
-### Workflow côté enseignant (par TD)
-
-1. Finaliser et exécuter le notebook de correction (`tdXX_correction.ipynb`)
-2. Générer le JSON : `python templates/tests/generate_expected.py tdXX_correction.ipynb tdXX_expected.json tdXX_enonce.ipynb` (le 3e argument vérifie que chaque index désigne la même cellule de code dans l'énoncé — un décalage ferait échouer tous les étudiants)
-3. Relire le JSON : supprimer les cellules de préparation et les réponses libres (texte saisi par l'étudiant, ex. `"OUI"`) ; les affichages HTML/image sont déjà filtrés
-4. Déposer `tdXX_expected.json` dans `templates/tests/` du dépôt du cours
-5. Pusher → les tests s'activent automatiquement pour tous les étudiants déjà configurés
-
-### Workflow côté étudiant (une seule fois, en TD02)
-
-1. Récupérer `templates/tests/tests_td.yml` depuis le dépôt du cours
-2. Créer `.github/workflows/tests_td.yml` dans leur repo personnel en collant le contenu
-   (GitHub crée automatiquement les dossiers `.github/` et `workflows/`)
-3. Message de commit : `Add GitHub Actions workflow`
-4. À partir du TD03 : push sur `dev_tdXX` → Actions se déclenche automatiquement
-
-**Infographies TD02 — plan complet (toutes générées) :**
-- 01 — Qu'est-ce que GitHub
-- 02 — Créer son compte GitHub (inscription, username, plan Free, tour de l'interface)
-- 03 — Créer et explorer un dépôt (`upjv-python-datascience`)
-- 04 — Rédiger son README (syntaxe Markdown + template étudiant)
-- 05 — Déposer le notebook TD01 sur GitHub
-- 06 — Modifier le contenu d'un dépôt (créer / uploader / dossier / modifier / supprimer)
-- 07 — Utilisation des branches (créer, branche par défaut, changer)
-- 08 — Accès au dépôt et collaborateurs (dépôts privés, ajouter un collaborateur)
-- 09 — Token d'accès personnel (PAT)
-- 10 — Cloner et dupliquer un dépôt (clone, fork)
-- 11 — Issues GitHub (créer, assigner, labels, milestone)
-- 12 — Pull Requests (créer, base/compare, reviewer, workflow 6 étapes)
-- 13 — Examiner une Pull Request (Files changed, 3 options, merge, delete branch)
-- 14 — Workflow complet TD03→TD10 (4 phases, 10 étapes, feuille de présence + quiz)
+Ce que ce dépôt lui fournit : les `templates/tests/tdXX_expected.json`, qu'il lit
+directement ici pour noter les notebooks des étudiants. **Régénérer un attendu
+change donc les notes** — voir la section précédente.
 
 ## Annonce Moodle (coursUPJV) — mise en ligne d'un TD
 
