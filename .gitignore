@@ -244,5 +244,3 @@ corrections_manuelles.csv
 exports_perimes/
 *.xlsx
 
-# Notebooks de correction (gitignoré — dossier corrections/ local uniquement)
-corrections/
