@@ -88,15 +88,6 @@ assignments/examen_final/
 
 
 # Corrigés (retirer la ligne correspondante le jour de la publication)
-assignments/td01_introduction_a_git/td01_correction.ipynb
-assignments/td02_introduction_aux_concepts_de_github/td02_correction.ipynb
-assignments/td03_bases_de_python/td03_correction.ipynb
-assignments/td04_fonctions_et_numpy/td04_correction.ipynb
-assignments/td05_matplotlib_dictionnaires_et_pandas/td05_correction.ipynb
-assignments/td06_Logique_flux_de_controle_filtrage_et_boucles/td06_correction.ipynb
-assignments/td07_mp1_etude_de_cas_et_mini_projet/td07_correction.ipynb
-assignments/td08_pandas_agregation_et_transformation/td08_correction.ipynb
-assignments/examen_final/examen_final_correction.ipynb
 
 
 # IPython
@@ -252,3 +243,6 @@ corrections_manuelles.csv
 .cache_github.json
 exports_perimes/
 *.xlsx
+
+# Notebooks de correction (gitignoré — dossier corrections/ local uniquement)
+corrections/
